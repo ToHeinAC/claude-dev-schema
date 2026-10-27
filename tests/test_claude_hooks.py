@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import subprocess
+from datetime import date
 from pathlib import Path
 from types import ModuleType
 
@@ -75,3 +76,29 @@ def test_stop_gate(
     err = capsys.readouterr().err
     assert ("1 failed" in err) == (expected_exit == 2)
     assert "Passed" not in err  # only failures are fed back to Claude
+
+
+LOG = "# Harness review log\n\n- last-review: 2026-01-01\n"
+
+
+@pytest.mark.parametrize(
+    ("log", "today", "reminds"),
+    [
+        (LOG, "2026-01-31", False),  # 30 days: still fresh
+        (LOG, "2026-02-01", True),  # 31 days: stale
+        ("# no state line\n", "2026-01-01", True),  # never reviewed
+    ],
+)
+def test_review_reminder(log: str, today: str, reminds: bool) -> None:
+    message = load_hook("review_reminder").reminder(log, date.fromisoformat(today))
+    assert (message is not None) == reminds
+    if message:
+        assert "/harness-review" in message
+
+
+def test_review_reminder_main_prints_system_message(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "harness-review.md").write_text("no date")
+    assert load_hook("review_reminder").main(tmp_path / "harness-review.md") == 0
+    assert "/harness-review" in json.loads(capsys.readouterr().out)["systemMessage"]
