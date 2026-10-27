@@ -141,6 +141,22 @@ Every addition costs tokens or maintenance. Add one only after you have seen the
 `/doctor prompt-audit` flags instructions that are outdated, contradictory or point at missing files.
 Remove what no longer earns its place.
 
+## Keep the harness current
+
+Anthropic updates its guidance as models improve, and advice that was right last quarter can become
+dead weight. When a session starts and the last review is more than 30 days old, a reminder appears.
+Before you begin work in that session:
+
+1. Run `/harness-review` (optionally with extra sources, e.g. `/harness-review <announcement URL>`).
+2. Claude checks the [best practices](https://code.claude.com/docs/en/best-practices) (only if the
+   page changed) and the Claude Code changelog since the last reviewed version, and evaluates the
+   impact on each harness component.
+3. It presents a table of proposals and asks you about each one: adopt, reject, or defer.
+4. It applies only what you adopted (tests first, gate green, docs updated) and records every
+   decision in [harness-review.md](harness-review.md). Then `/commit-git`.
+
+You can run the review at any time, for example after an announcement of a new model.
+
 ## Optional add-ons
 
 Not enabled in the repository: each loads skill descriptions into every session and overlaps with

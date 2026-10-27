@@ -34,6 +34,7 @@ each one has to keep earning its place.
 | Edit hook, Stop hook | enforced | Formatting and a passing gate must hold every time. |
 | Deny rules | enforced | `.env` stays unread; `--no-verify` can't skip the gate. `git push` asks. |
 | `/commit-git` skill | user-invoked procedure | Commit policy with side effects; Claude can't start it on its own. |
+| `/harness-review` skill, reminder hook | user-invoked procedure; SessionStart hook shows a user message | Keeps the harness aligned with new guidance; decisions logged in [harness-review.md](harness-review.md). |
 | `reviewer` agent | read-only subagent | Independent spec review that can't edit (`tools: Read, Grep, Glob`). |
 | pre-commit, CI | enforced | The same checks, independent of Claude's own report. |
 

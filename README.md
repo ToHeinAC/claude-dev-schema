@@ -25,11 +25,13 @@ CLAUDE.md            imports AGENTS.md
 PRD.md               spec template: goals, non-goals, milestones with status and acceptance criteria
 docs/HOWTO.md        step-by-step workflow
 docs/architecture.md code layers, gate flow, harness design decisions
+docs/harness-review.md review state and decision log of /harness-review
 src/app/             code (the slugify example is a placeholder)
 tests/               pytest suite (offline) and the docs checks
 .claude/settings.json            shared permissions and hooks
-.claude/hooks/                   format-on-edit and Stop-gate scripts (tested in tests/)
+.claude/hooks/                   format-on-edit, Stop-gate and review-reminder scripts (tested)
 .claude/skills/commit-git/       /commit-git: small commits through the gate, never pushes
+.claude/skills/harness-review/   /harness-review: check new best practices, decide changes with you
 .claude/agents/reviewer.md       read-only reviewer that checks a diff against PRD.md
 .pre-commit-config.yaml          the quality gate
 .github/workflows/ci.yml         runs the gate on Python 3.11 and 3.14
@@ -54,6 +56,8 @@ Details: [docs/architecture.md](docs/architecture.md).
 ## Skills, agents and add-ons
 
 - `/commit-git` (this repo): small Conventional Commits through the gate. Only you can start it.
+- `/harness-review` (this repo): checks Anthropic's latest guidance against the harness and
+  decides changes with you. A reminder appears when the last review is over 30 days old.
 - `reviewer` agent (this repo): `have the reviewer compare the diff against M1 in PRD.md`.
 - Claude Code built-ins: `/code-review`, `/security-review`, `/verify`, `/simplify`, `/init`,
   `/doctor`.
