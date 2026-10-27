@@ -17,8 +17,9 @@ htmlcov/
 .env.*
 !.env.example
 
-# Personal Claude Code settings (permissions, paths)
+# Personal Claude Code settings and instructions
 .claude/settings.local.json
+CLAUDE.local.md
 
 # Runtime data
 /data/
