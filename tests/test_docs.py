@@ -1,4 +1,4 @@
-"""Enforces AGENTS.md §5.1: docs stay small and every local link or @import resolves."""
+"""Docs stay small and every local link or @import resolves."""
 
 import os
 import re
@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", ".venv", ".pytest_cache", ".ruff_cache", "data", "htmlcov", "node_modules"}
-MAX_LINES = {"AGENTS.md": 200, "IMPLEMENTATION.md": 500, "README.md": 300}
+MAX_LINES = {"AGENTS.md": 100, "README.md": 300}  # AGENTS.md loads into every session
 MAX_LINES_DEFAULT = 800
 LINK = re.compile(r"\]\(([^)#\s]+)")  # markdown link target, anchor stripped
 IMPORT = re.compile(r"(?:^|\s)@([\w./-]+\.md)\b")  # Claude Code @import

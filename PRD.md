@@ -1,8 +1,8 @@
 # PRD — {product / feature name}
 
-> Template. Generate it with the `first-principles-mindmap` → `prd-from-mindmap` skills
-> (MINDMAP.md → PRD.md), or fill it in by hand. Keep the headings: IMPLEMENTATION.md maps
-> one phase to each milestone.
+> Template, and the spec Claude builds and reviews against. Fill it in with Claude
+> ([docs/HOWTO.md](docs/HOWTO.md), step 2: "interview me, then write PRD.md") or by hand.
+> Keep the headings. Each milestone's **Status** line is the only place for progress.
 
 ## 1. Problem & goal
 {2–3 sentences: what breaks today, what "solved" looks like.}
@@ -16,6 +16,7 @@
 ## 4. Milestones
 
 ### M1 — {name}
+- **Status:** planned <!-- planned | in progress | done (verified by: <tests>) -->
 - **Deliverable:** {what exists at the end}
 - **Acceptance criteria:** {objectively verifiable; each one becomes a test}
 - **Edge cases:** {named, with intended behavior}
