@@ -1,36 +1,38 @@
 # claude-dev-schema
 
-A GitHub template for Python projects built with Claude Code and reviewed by a second tool such as
-Codex. The rules are short, and every rule that can be checked is checked by a single quality gate.
+A GitHub template for Python projects built with Claude Code. It follows the
+[Claude Code best practices](https://code.claude.com/docs/en/best-practices): a short instruction
+file with only what Claude can't see in the code, one executable quality gate as the definition of
+done, and hooks only for the rules that can't have exceptions. Everything else is left to Claude
+Code's defaults.
 
-## Use it
+**How to use it, step by step: [docs/HOWTO.md](docs/HOWTO.md).**
+
+## Quickstart
 
 1. On GitHub, click **Use this template**, then clone your new repository.
 2. `uv sync && uv run pre-commit install`
-3. `uv run pre-commit run --all-files` should pass.
-4. Set `name` and `description` in `pyproject.toml`. Replace `src/app/core.py` and
-   `tests/test_core.py` with your code.
-5. Write `PRD.md` (see [Skills and commands](#skills-and-commands)) and add its milestones to
-   the phase table in `IMPLEMENTATION.md`.
-6. Start `claude` in the repo. It loads `CLAUDE.md`, which imports `AGENTS.md` and `IMPLEMENTATION.md`.
+3. `uv run pre-commit run --all-files` must pass.
+4. Set `name` and `description` in `pyproject.toml`, then start `claude` in the repo.
 
-Requirements: [uv](https://docs.astral.sh/uv/) and git. uv installs Python itself.
+Requirements: [uv](https://docs.astral.sh/uv/), git and Claude Code. uv installs Python itself.
 
 ## Layout
 
 ```
-AGENTS.md            rules for every AI coding tool (Claude Code via CLAUDE.md, Codex natively)
-CLAUDE.md            imports AGENTS.md and IMPLEMENTATION.md
-PRD.md               what and why (template)
-IMPLEMENTATION.md    current state: phase table, module map, run/verify
-docs/                deep docs per component; architecture.md
-src/app/             code
-tests/               pytest suite (offline) and the repo rule checks
-.claude/settings.json      shared permissions and hooks
-.claude/hooks/             hook scripts (tested in tests/)
-.claude/commands/          /commit-git, /documentation-update
-.pre-commit-config.yaml    the quality gate
-.github/workflows/ci.yml   runs the gate on Python 3.11 and 3.14
+AGENTS.md            facts and rules for AI coding tools (Claude Code via CLAUDE.md, Codex natively)
+CLAUDE.md            imports AGENTS.md
+PRD.md               spec template: goals, non-goals, milestones with status and acceptance criteria
+docs/HOWTO.md        step-by-step workflow
+docs/architecture.md code layers, gate flow, harness design decisions
+src/app/             code (the slugify example is a placeholder)
+tests/               pytest suite (offline) and the docs checks
+.claude/settings.json            shared permissions and hooks
+.claude/hooks/                   format-on-edit and Stop-gate scripts (tested in tests/)
+.claude/skills/commit-git/       /commit-git: small commits through the gate, never pushes
+.claude/agents/reviewer.md       read-only reviewer that checks a diff against PRD.md
+.pre-commit-config.yaml          the quality gate
+.github/workflows/ci.yml         runs the gate on Python 3.11 and 3.14
 ```
 
 ## Where each rule is enforced
@@ -38,56 +40,26 @@ tests/               pytest suite (offline) and the repo rule checks
 | Rule | Edit hook | Stop hook | Commit | CI |
 |---|---|---|---|---|
 | Formatting (ruff) | yes | yes | yes | yes |
-| Lint, complexity ≤ 10 (ruff); types (pyright) | | yes | yes | yes |
+| Lint, complexity ≤ 10, ≤ 50 statements per function (ruff); types (pyright, strict in `src/`) | | yes | yes | yes |
 | Tests, branch coverage ≥ 85 %, suite ≤ 60 s | | yes | yes | yes |
-| Functions ≤ 50 lines; doc size limits and links | | yes | yes | yes |
+| Doc size limits (AGENTS.md ≤ 100 lines), no broken local links | | yes | yes | yes |
 | No `.env` files, no private keys | | yes | yes | yes |
 | Secret scan of staged changes (gitleaks) | | | yes | |
 
-The Stop hook runs only when `.py` files changed. The process rules (red-green, small commits,
-docs updates) live in [AGENTS.md](AGENTS.md) §5.3, and the review checks them.
+The Stop hook runs only when `.py` files changed. Permission rules add: Claude can't read `.env`,
+can't pass `--no-verify`, and asks before `git push`. The numbers live in `pyproject.toml`. Process
+rules (tests first, docs in the same change) are in [AGENTS.md](AGENTS.md) and are checked in review.
 Details: [docs/architecture.md](docs/architecture.md).
 
-## Skills and commands
+## Skills, agents and add-ons
 
-In this repository (every clone gets them):
-
-- `/commit-git`: small Conventional Commits through the gate. Only you can invoke it, and it never pushes without asking.
-- `/documentation-update`: brings the docs in line with the code since the last commit.
-
-Enabled as plugins in `.claude/settings.json` (Claude Code asks to install them when you trust the
-folder; nothing is vendored):
-
-- `frontend-design` from [anthropics/claude-code](https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design):
-  distinctive, production-grade frontend UIs.
-- `ui-ux-pro-max` from [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
-  (MIT): UI/UX design data and search, plus the `ui-styling`, `design`, `design-system`, `brand`,
-  `banner-design` and `slides` skills.
-- `superpowers` from [obra/superpowers](https://github.com/obra/superpowers) (MIT): skills for TDD,
-  debugging, brainstorming, planning and code review.
-- `gsd-core` from [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core) (MIT): spec-driven
-  phase loop (discuss, plan, execute, verify, ship), e.g. `/gsd-onboard`.
-
-Install once per machine (they need their own installers, so they cannot be plugins):
-
-- [gstack](https://github.com/garrytan/gstack) (MIT, needs Bun): `git clone --single-branch --depth 1
-  https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`.
-  Skills such as `/office-hours`, `/review`, `/qa`, `/ship`.
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT, needs Node ≥ 20.19):
-  `npm install -g @fission-ai/openspec@latest`, then `openspec init` in your project. Commands such
-  as `/opsx:explore` and `/opsx:propose`.
-- [pi](https://github.com/earendil-works/pi) (MIT, needs Node ≥ 22.19): a separate, extensible
-  coding-agent CLI. `curl -fsSL https://pi.dev/install.sh | sh`, then run `pi`; update with `pi update`.
-
-Not in this repository:
-
-- `first-principles-mindmap` (writes `MINDMAP.md`) and `prd-from-mindmap` (writes `PRD.md`) are
-  personal skills in the author's claude.ai account (Customize > Skills). Other users can upload
-  their own, or fill in `PRD.md` by hand; its headings are the contract.
-- Claude Code built-ins such as `/code-review`, `/security-review` and `/simplify` need no setup.
+- `/commit-git` (this repo): small Conventional Commits through the gate. Only you can start it.
+- `reviewer` agent (this repo): `have the reviewer compare the diff against M1 in PRD.md`.
+- Claude Code built-ins: `/code-review`, `/security-review`, `/verify`, `/simplify`, `/init`,
+  `/doctor`.
+- Plugins and frameworks (superpowers, gsd-core, frontend-design, ui-ux-pro-max, gstack, OpenSpec)
+  are not enabled by default. See [HOWTO: Optional add-ons](docs/HOWTO.md#optional-add-ons).
 
 ## Credits and license
 
-AGENTS.md §1–4 come from
-[andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) (MIT), see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Everything else: Apache-2.0, see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE). Third-party material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
