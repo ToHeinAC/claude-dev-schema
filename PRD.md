@@ -1,7 +1,7 @@
 # PRD — {product / feature name}
 
 > Template, and the spec Claude builds and reviews against. Fill it in with Claude
-> ([docs/HOWTO.md](docs/HOWTO.md), step 2: "interview me, then write PRD.md") or by hand.
+> (`/spec <goal>`, see [docs/HOWTO.md](docs/HOWTO.md) step 2) or by hand.
 > Keep the headings. Each milestone's **Status** line is the only place for progress.
 
 ## 1. Problem & goal
