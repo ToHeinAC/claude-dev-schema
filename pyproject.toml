@@ -14,6 +14,7 @@ dev = [
     "pytest>=9.1",
     "pytest-cov>=7.1",
     "pytest-timeout>=2.4",
+    "pyyaml>=6.0.3",
     "ruff>=0.16",
 ]
 
@@ -29,6 +30,8 @@ packages = ["src/app"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = [".claude/skills/ui-ux-pro-max"] # vendored upstream code stays byte-identical
+force-exclude = true # also when pre-commit passes the file names
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "C90", "PT", "RUF", "PLR0915"]
@@ -40,7 +43,9 @@ max-complexity = 10
 max-statements = 50
 
 [tool.pyright]
-include = ["src", "tests", ".claude/hooks"]
+include = ["src", "tests", "scripts", ".claude/hooks"]
+venvPath = "." # the language server (pyright-lsp plugin) resolves imports from .venv too
+venv = ".venv"
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 strict = ["src"]
@@ -53,7 +58,7 @@ session_timeout = 60
 
 [tool.coverage.run]
 branch = true
-source = ["src", ".claude/hooks"]
+source = ["src", "scripts", ".claude/hooks"]
 
 [tool.coverage.report]
 fail_under = 85

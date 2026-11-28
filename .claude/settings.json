@@ -21,6 +21,13 @@
       "Bash(* --no-verify*)"
     ]
   },
+  "skillOverrides": {
+    "codebase-design": "name-only",
+    "ponytail": "user-invocable-only",
+    "ponytail-audit": "user-invocable-only",
+    "ponytail-review": "user-invocable-only",
+    "ui-ux-pro-max": "name-only"
+  },
   "hooks": {
     "SessionStart": [
       {
