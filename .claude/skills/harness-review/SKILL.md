@@ -18,6 +18,10 @@ Read the state lines and the decision table in `docs/harness-review.md`.
   `curl -fsSL https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md | awk '/^## <version>$/{exit} {print}'`
   Keep only entries that touch what the harness uses: CLAUDE.md/memory, skills, subagents, hooks,
   permissions, settings, plugins, models and effort, defaults.
+- Vendored skills: for each source in `.claude/skills.toml`, compare `ref` with the newest release
+  tag and `HEAD` (`git ls-remote --tags <repo>`). If newer, read the upstream release notes or
+  changelog since the pinned version and keep only entries that touch the vendored skills, or a
+  new upstream skill that would do one of their jobs better.
 - Every URL in `$ARGUMENTS` (for example an Anthropic engineering post or release note).
 - Follow a linked docs page only when a change points to it and it matters for the harness.
 
@@ -25,9 +29,10 @@ If nothing relevant changed, update `last-review` (and the version), tell the us
 
 ## 2. Evaluate the impact
 
-Harness components: `AGENTS.md`/`CLAUDE.md`, `.claude/settings.json` (permissions, hooks),
-`.claude/hooks/`, `.claude/skills/`, `.claude/agents/`, the gate (`.pre-commit-config.yaml`,
-`pyproject.toml`, CI), `PRD.md`, `docs/HOWTO.md`, `docs/architecture.md`.
+Harness components: `AGENTS.md`/`CLAUDE.md`, `.claude/settings.json` (permissions, hooks,
+`skillOverrides`), `.claude/hooks/`, `.claude/skills/` and `.claude/skills.toml`, `.claude/rules/`,
+`.claude/agents/`, the gate (`.pre-commit-config.yaml`, `pyproject.toml`, CI), `PRD.md`,
+`docs/HOWTO.md`, `docs/architecture.md`.
 
 For each relevant change, decide whether it makes a component obsolete, wrong, or missing. Apply the
 best-practices test: every component encodes an assumption about what the model can't do on its own.
@@ -43,7 +48,9 @@ with AskUserQuestion: adopt, reject, or defer. Recommend one option and say why.
 ## 4. Apply and record
 
 1. Apply the adopted proposals. Follow AGENTS.md: test first for hook or gate changes, then the full
-   gate, and update affected docs (HOWTO, architecture, README) in the same change.
+   gate, and update affected docs (HOWTO, architecture, README) in the same change. A vendored
+   skill update: set the source's `ref`, run `uv run python scripts/sync_skills.py`, read the
+   `git diff` of the skill folders, and keep `tests/test_skills.py` (listing budget) green.
 2. Update `docs/harness-review.md`: the three state lines, and one row per proposal (adopted,
    rejected and deferred) at the top of the decision table.
 3. Report what changed and offer `/commit-git`.
